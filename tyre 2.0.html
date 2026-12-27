@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>赛车队轮胎管理 · 云端版</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--line:#dde1e7;--pri:#d32f2f;--ok:#2e7d32;--warn:#ef6c00;--muted:#6b7280;--text:#111827;--radius:8px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-text-size-adjust:100%}
+header.topbar{position:sticky;top:0;z-index:50;background:#111827;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo-box{width:44px;height:44px;border-radius:8px;background:#fff;color:#999;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:10px;flex:0 0 auto}
+.logo-box img{width:100%;height:100%;object-fit:contain}
+.brand-text{min-width:0}
+.team-name{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team-sub{font-size:11px;color:#9ca3af}
+.top-actions{display:flex;gap:6px;flex:0 0 auto}
+.btn-ghost{background:#6b7280;color:#fff}
+nav.tabs{display:flex;gap:6px;padding:8px 10px;background:#1f2937;overflow-x:auto;-webkit-overflow-scrolling:touch;position:sticky;top:60px;z-index:40}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:8px 14px;border-radius:6px;border:none;background:rgba(255,255,255,.08);color:#cbd5e1;font-size:14px;white-space:nowrap;cursor:pointer}
+.tab.active{background:var(--pri);color:#fff;font-weight:600}
+main{padding:10px;max-width:1600px;margin:0 auto}
+.section{display:none}
+.section.active{display:block}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:0 0 8px}
+.card{background:var(--card);border-radius:var(--radius);padding:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;color:var(--muted)}
+input,select,textarea,button{font-family:inherit;font-size:16px}
+input,select,textarea{padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(211,47,47,.25);border-color:var(--pri)}
+button{padding:9px 14px;border:none;border-radius:6px;background:var(--pri);color:#fff;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(1px)}
+.btn-primary{background:var(--pri)}
+.btn-danger{background:#b91c1c}
+.btn-sm{padding:8px 10px;font-size:13px}
+.btn-xs{padding:5px 8px;font-size:12px;border-radius:5px}
+.btn-xs.btn-ghost{background:#9ca3af}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.input-row{display:flex;gap:6px}
+.input-row input{flex:1;min-width:0}
+.tablewrap{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:auto;max-height:70vh;margin-bottom:12px}
+.tablewrap table{width:100%;border-collapse:separate;border-spacing:0;min-width:900px}
+.tablewrap th,.tablewrap td{padding:7px 8px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font-size:12px;white-space:nowrap}
+.tablewrap th:last-child,.tablewrap td:last-child{border-right:none}
+.tablewrap thead th{position:sticky;top:0;z-index:2;background:#f1f5f9;font-weight:600;color:#374151}
+.tablewrap tbody tr:nth-child(even){background:#fafbfc}
+.tablewrap tbody tr:hover{background:#fff5f5}
+.thumb{width:38px;height:38px;object-fit:cover;border-radius:4px;cursor:pointer}
+.empty{padding:24px;text-align:center;color:var(--muted);background:#fff;border-radius:var(--radius)}
+.hint{font-size:12px;color:var(--muted);margin:6px 0}
+.pill{padding:2px 8px;border-radius:999px;font-size:11px;display:inline-block}
+.pill.ok{background:#dcfce7;color:#166534}
+.pill.warn{background:#ffedd5;color:#9a3412}
+.pill.dead{background:#fee2e2;color:#991b1b}
+.pill.gray{background:#e5e7eb;color:#374151}
+.stat-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#eef2f7;color:#374151;border-radius:999px;padding:4px 10px;font-size:12px}
+.chip button{background:none;border:none;color:#ef4444;font-size:14px;padding:0 2px;cursor:pointer}
+.db-row{margin-bottom:12px}
+.db-label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.db-add{display:flex;gap:6px;margin-top:6px;max-width:360px}
+.db-add input{font-size:14px;padding:7px}
+.db-add button{padding:7px 12px;font-size:14px}
+#reportArea{background:#fff;border-radius:var(--radius);padding:12px;overflow:auto}
+.rh{border:1.5px solid #000;margin-bottom:10px}
+.rh-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #000;padding:4px 8px}
+.rh-title{font-weight:700;font-size:15px;letter-spacing:.5px}
+.rh-logo img{max-height:50px;max-width:110px}
+.rh-info{display:grid;grid-template-columns:repeat(6,1fr)}
+.rh-info>div{padding:4px 6px;border-right:1px solid #000;font-size:10px}
+.rh-info>div:last-child{border-right:none}
+.report-block{margin-bottom:14px}
+.report-block-title{font-weight:700;font-size:12px;margin:6px 0}
+.rt{width:100%;border-collapse:collapse;font-size:10px}
+.rt th,.rt td{border:1px solid #000;padding:3px 4px;text-align:center}
+.rt th{background:#f3f4f6}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111827;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:100000;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.warn{background:#b45309}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#111827}
+.login-box{background:#fff;border-radius:12px;padding:22px;max-width:420px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.login-box h1{font-size:20px;margin:0 0 6px}
+.login-box p{font-size:13px;color:var(--muted);margin:0 0 16px}
+.login-msg{font-size:13px;color:#b91c1c;margin-top:10px;min-height:20px}
+@media (max-width:768px){
+header.topbar{padding:6px 10px}
+.logo-box{width:38px;height:38px}
+.team-name{font-size:14px}
+nav.tabs{top:52px;padding:6px 8px}
+.tab{padding:7px 12px;font-size:13px}
+main{padding:8px}
+.card{padding:10px}
+.form-grid{grid-template-columns:1fr 1fr;gap:8px}
+.field label{font-size:11px}
+input,select,textarea{font-size:15px;padding:9px 8px}
+button{padding:10px 12px;font-size:14px}
+.btn-sm,.btn-xs{font-size:12px;padding:6px 8px}
+h2{font-size:16px}
+.tablewrap{max-height:60vh}
+.tablewrap th,.tablewrap td{font-size:11px;padding:6px 5px}
+.rh-info{grid-template-columns:repeat(3,1fr)}
+.rh-info>div:nth-child(3n){border-right:none}
+.rt{font-size:9px}
+}
+@media print{
+body{background:#fff}
+header.topbar,nav.tabs,.section:not(#sec-report),.no-print,.toast,.login-wrap{display:none!important}
+#sec-report{display:block!important}
+#reportArea{padding:0;overflow:visible}
+.rh,.report-block{page-break-inside:avoid}
+@page{size:A4 landscape;margin:8mm}
+}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-wrap">
+  <div class="login-box">
+    <h1>赛车队轮胎管理</h1>
+    <p>请输入团队公共账号。账号由管理员在 Supabase 创建。</p>
+    <div class="field"><label>邮箱</label><input id="loginEmail" type="email" placeholder="team@tyre.local" autocomplete="username"></div>
+    <div class="field" style="margin-top:10px"><label>密码</label><input id="loginPassword" type="password" placeholder="公共密码" autocomplete="current-password"></div>
+    <div class="form-actions"><button class="btn-primary" style="width:100%" onclick="doLogin()">登录</button></div>
+    <div id="loginMsg" class="login-msg"></div>
+    <p class="hint" style="margin-top:12px">首次使用：先到 Supabase → Authentication → Users 创建公共账号，并关闭公开注册。</p>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+<header class="topbar">
+  <div class="brand">
+    <div class="logo-box" id="logoBox"><span>LOGO</span></div>
+    <div class="brand-text">
+      <div class="team-name" id="teamNameDisplay">赛车队轮胎管理</div>
+      <div class="team-sub" id="saveStatus">云端同步中…</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn-ghost" onclick="doLogout()">退出</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="inventory">库存</button>
+  <button class="tab" data-tab="events">赛事</button>
+  <button class="tab" data-tab="entry">使用/检查</button>
+  <button class="tab" data-tab="report">报表</button>
+  <button class="tab" data-tab="search">查询</button>
+  <button class="tab" data-tab="settings">数据/设置</button>
+</nav>
+
+<main>
+<section id="sec-inventory" class="section active">
+  <h2>轮胎库存</h2>
+  <div class="stat-chips" id="invStat"></div>
+  <div class="card">
+    <div class="form-grid">
+      <div class="field">
+        <label>FIA编号</label>
+        <div class="input-row">
+          <input id="fia" placeholder="FIA编号" autocomplete="off">
+          <button class="btn-sm" onclick="scanFia()">扫码</button>
+          <button class="btn-sm btn-ghost" onclick="document.getElementById('fiaFile').click()">图片</button>
+          <input type="file" id="fiaFile" accept="image/*" style="display:none" onchange="onFiaFile(this)">
+        </div>
+      </div>
+      <div class="field"><label>标记 LIFE NO.</label><input id="life" placeholder="如 6-R5-03" autocomplete="off"></div>
+      <div class="field"><label>品牌</label><input id="brand" list="brandList" placeholder="输入搜索或手动添加" autocomplete="off"></div>
+      <div class="field"><label>型号</label><input id="model" list="compoundList" placeholder="如 ECSTA S700" autocomplete="off"></div>
+      <div class="field"><label>类型</label><select id="type"><option>干胎</option><option>雨胎</option></select></div>
+      <div class="field"><label>尺寸</label><input id="size" list="sizeList" placeholder="如 27/65/18" autocomplete="off"></div>
+      <div class="field"><label>初始里程 km</label><input id="initKm" type="number" inputmode="decimal" placeholder="0"></div>
+      <div class="field"><label>库位</label><input id="loc" placeholder="行—列 如 3—1" autocomplete="off"></div>
+      <div class="field"><label>状态</label><select id="status"><option>在库</option><option>已装</option><option>已报废</option></select></div>
+      <div class="field"><label>照片</label><input type="file" id="photo" accept="image/*" onchange="onTyrePhotoChange(this)"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="saveTyre()">保存轮胎</button>
+      <button class="btn-ghost" onclick="clearTyreForm()">清空</button>
+    </div>
+  </div>
+  <div class="tablewrap" id="tyreList"></div>
+</section>
+
+<section id="sec-events" class="section">
+  <h2>赛事 / 试车</h2>
+  <div class="card">
+    <div class="form-grid">
+      <div class="field"><label>赛事名称</label><input id="evName" placeholder="如 绍兴R6" autocomplete="off"></div>
+      <div class="field"><label>日期</label><input id="evDate" type="date"></div>
+      <div class="field"><label>赛道</label><input id="evCircuit" list="circuitList" placeholder="输入搜索，如 珠海" autocomplete="off" oninput="onCircuitInput()"></div>
+      <div class="field"><label>赛道长度 km</label><input id="evLen" type="number" step="0.001" placeholder="自动填充"></div>
+      <div class="field"><label>车号</label><input id="evCar" placeholder="6" autocomplete="off"></div>
+      <div class="field"><label>车手</label><input id="evDriver" placeholder="车手姓名" autocomplete="off"></div>
+      <div class="field"><label>工程师</label><input id="evEngineer" placeholder="工程师" autocomplete="off"></div>
+    </div>
+    <div class="form-actions"><button class="btn-primary" onclick="addEvent()">新增赛事</button></div>
+  </div>
+  <div class="tablewrap" id="eventList"></div>
+</section>
+
+<section id="sec-entry" class="section">
+  <h2>使用记录 / 赛后检查</h2>
+  <div class="card">
+    <h3>使用记录</h3>
+    <div class="form-grid">
+      <div class="field"><label>赛事</label><select id="uEvent" onchange="renderUsages()"></select></div>
+      <div class="field"><label>搜索轮胎</label><input id="uTyreSearch" placeholder="FIA/标记/状态筛选" oninput="filterTyreSelect('uTyre',this.value)"></div>
+      <div class="field"><label>轮胎</label><select id="uTyre"></select></div>
+      <div class="field"><label>节次（可手动输入）</label><input id="uSession" list="sessionList" placeholder="FP1 / Q1 / 自定义" autocomplete="off"></div>
+      <div class="field"><label>轮位</label><select id="uPos"><option>FL</option><option>FR</option><option>RL</option><option>RR</option></select></div>
+      <div class="field"><label>圈数</label><input id="uLaps" type="number" inputmode="numeric" placeholder="13"></div>
+      <div class="field"><label>备注</label><input id="uNote" placeholder="可选" autocomplete="off"></div>
+    </div>
+    <div class="form-actions"><button class="btn-primary" onclick="addUsage()">保存使用</button></div>
+  </div>
+  <div class="tablewrap" id="usageList"></div>
+
+  <div class="card">
+    <h3>赛后检查</h3>
+    <div class="form-grid">
+      <div class="field"><label>赛事</label><select id="iEvent" onchange="renderInspections()"></select></div>
+      <div class="field"><label>搜索轮胎</label><input id="iTyreSearch" placeholder="FIA/标记/状态筛选" oninput="filterTyreSelect('iTyre',this.value)"></div>
+      <div class="field"><label>轮胎</label><select id="iTyre"></select></div>
+      <div class="field"><label>磨损 mm</label><input id="iWear" placeholder="1.5" inputmode="decimal"></div>
+      <div class="field"><label>胎压</label><input id="iPressure" placeholder="2.1" inputmode="decimal"></div>
+      <div class="field"><label>温度</label><input id="iTemp" placeholder="80" inputmode="decimal"></div>
+      <div class="field"><label>损伤/修补</label><input id="iDamage" placeholder="无 / 补胎" autocomplete="off"></div>
+      <div class="field"><label>动作</label><select id="iAction"><option>KEEP</option><option>SCRAP</option></select></div>
+      <div class="field"><label>检查照片</label><input type="file" id="iPhoto" accept="image/*" onchange="onInspPhotoChange(this)"></div>
+    </div>
+    <div class="form-actions"><button class="btn-primary" onclick="addInspection()">保存检查</button></div>
+  </div>
+  <div class="tablewrap" id="inspectionList"></div>
+</section>
+
+<section id="sec-report" class="section">
+  <h2>赛事轮胎履历表</h2>
+  <div class="card no-print">
+    <div class="form-grid">
+      <div class="field"><label>选择赛事</label><select id="rEvent"></select></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="renderReport()">生成报表</button>
+      <button class="btn-ghost" onclick="printReport()">打印 / 存PDF</button>
+      <button class="btn-ghost" onclick="exportReportCSV()">导出CSV</button>
+    </div>
+  </div>
+  <div id="reportArea"></div>
+</section>
+
+<section id="sec-search" class="section">
+  <h2>轮胎检索查询</h2>
+  <div class="card">
+    <div class="form-grid">
+      <div class="field"><label>关键字</label><input id="sKeyword" placeholder="FIA / 标记 / 品牌 / 库位" autocomplete="off"></div>
+      <div class="field"><label>赛事名称</label><select id="sEvent"><option value="">全部赛事</option></select></div>
+      <div class="field"><label>车手</label><input id="sDriver" placeholder="车手姓名" autocomplete="off"></div>
+      <div class="field"><label>类型</label><select id="sType"><option value="">全部</option><option>干胎</option><option>雨胎</option></select></div>
+      <div class="field"><label>状态</label><select id="sStatus"><option value="">全部</option><option>在库</option><option>已装</option><option>已报废</option></select></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="doSearch()">查询</button>
+      <button class="btn-ghost" onclick="clearSearch()">重置</button>
+    </div>
+  </div>
+  <div class="tablewrap" id="searchResult"></div>
+</section>
+
+<section id="sec-settings" class="section">
+  <h2>数据 / 设置</h2>
+  <div class="card">
+    <h3>车队信息</h3>
+    <div class="form-grid">
+      <div class="field"><label>车队名称</label><input id="setTeamName" placeholder="车队名称"></div>
+      <div class="field"><label>车队LOGO</label><input type="file" id="setLogo" accept="image/*" onchange="onLogoFile(this)"></div>
+      <div class="field"><label>LOGO大小(px)</label><input id="setLogoSize" type="number" inputmode="numeric" value="60"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="saveSettings()">保存设置</button>
+      <button class="btn-ghost" onclick="removeLogo()">移除LOGO</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>数据备份</h3>
+    <p class="hint">数据已在云端。仍建议定期导出 JSON 文件到网盘，作为额外备份。</p>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="exportJSON()">导出JSON备份</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>批量导入轮胎</h3>
+    <p class="hint">CSV/粘贴文本，第一行表头：FIA编号,标记,品牌,型号,类型,尺寸,初始里程,库位,状态。相同标记会更新。</p>
+    <div class="form-actions">
+      <button class="btn-ghost" onclick="downloadTyreTemplate()">下载模板</button>
+      <button class="btn-ghost" onclick="document.getElementById('importTyreFile').click()">选择CSV文件</button>
+      <input type="file" id="importTyreFile" accept=".csv,.txt" style="display:none" onchange="onImportFile(this,'importTyreText')">
+    </div>
+    <textarea id="importTyreText" rows="4" placeholder="也可粘贴CSV文本..." style="margin-top:8px;"></textarea>
+    <div class="form-actions"><button class="btn-primary" onclick="doImportTyres()">导入轮胎</button></div>
+  </div>
+
+  <div class="card">
+    <h3>批量导入赛事</h3>
+    <p class="hint">表头：赛事名称,日期,赛道,赛道长度,车号,车手,工程师。</p>
+    <div class="form-actions">
+      <button class="btn-ghost" onclick="downloadEventTemplate()">下载模板</button>
+      <button class="btn-ghost" onclick="document.getElementById('importEventFile').click()">选择CSV文件</button>
+      <input type="file" id="importEventFile" accept=".csv,.txt" style="display:none" onchange="onImportFile(this,'importEventText')">
+    </div>
+    <textarea id="importEventText" rows="4" placeholder="也可粘贴CSV文本..." style="margin-top:8px;"></textarea>
+    <div class="form-actions"><button class="btn-primary" onclick="doImportEvents()">导入赛事</button></div>
+  </div>
+
+  <div class="card">
+    <h3>数据库（品牌 / 赛道 / 型号 / 尺寸 / 节次）</h3>
+    <div class="db-row"><div class="db-label">品牌</div><div class="stat-chips" id="dbBrands"></div><div class="db-add"><input id="dbBrandInput" placeholder="新增品牌"><button onclick="addDbItem('brands','dbBrandInput')">+</button></div></div>
+    <div class="db-row"><div class="db-label">赛道</div><div class="stat-chips" id="dbCircuits"></div><div class="db-add"><input id="dbCircuitInput" placeholder="新增赛道"><input id="dbCircuitLen" placeholder="长度km" style="max-width:90px"><button onclick="addDbCircuit()">+</button></div></div>
+    <div class="db-row"><div class="db-label">型号</div><div class="stat-chips" id="dbCompounds"></div><div class="db-add"><input id="dbCompoundInput" placeholder="新增型号"><button onclick="addDbItem('compounds','dbCompoundInput')">+</button></div></div>
+    <div class="db-row"><div class="db-label">尺寸</div><div class="stat-chips" id="dbSizes"></div><div class="db-add"><input id="dbSizeInput" placeholder="新增尺寸"><button onclick="addDbItem('sizes','dbSizeInput')">+</button></div></div>
+    <div class="db-row"><div class="db-label">节次</div><div class="stat-chips" id="dbSessions"></div><div class="db-add"><input id="dbSessionInput" placeholder="新增节次"><button onclick="addDbItem('sessions','dbSessionInput')">+</button></div></div>
+  </div>
+</section>
+</main>
+</div>
+
+<datalist id="brandList"></datalist>
+<datalist id="compoundList"></datalist>
+<datalist id="sizeList"></datalist>
+<datalist id="circuitList"></datalist>
+<datalist id="sessionList"></datalist>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.9/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js"></script>
+
+<script>
+const SUPABASE_URL='https://cgbrmxfajlcxpihsngkj.supabase.co';
+const SUPABASE_KEY='sb_publishable_5-8mdDX231vguGLIXCowgQ_HJKz6bUA';
+const BUCKET='tyre-photos';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let state={tyres:[],events:[],usages:[],inspections:[],config:defaultConfig()};
+let editingTyreId=null;
+let tyrePhotoFile=null;
+let tyrePhotoUrl='';
+let inspPhotoFile=null;
+let html5QrCode=null;
+let scanOverlay=null;
+
+function $(id){return document.getElementById(id)}
+function esc(s){if(s===null||s===undefined)return '';return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+let toastTimer;
+function toast(msg,type){const t=$('toast');t.textContent=msg;t.className='toast show '+(type||'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.className='toast'},3200)}
+function setStatus(t){const el=$('saveStatus');if(el)el.textContent=t}
+
+function defaultConfig(){
+  return {
+    brands:['米其林（MICHELIN）','倍耐力（Pirelli）','锦湖（KUMHO）','马牌（Continental）','普利司通（Bridgestone）','邓禄普（Dunlop）','韩泰（Hankook）'],
+    compounds:['ECSTA S700','ECSTA W701','Pilot Sport CUP T H1','P ZERO DHC','P ZERO WH','Pilot Sport Slick'],
+    sizes:['260/660/18','27/65/18','280/660/18','280/680/18','240/640/18','265/645/18'],
+    sessions:['FP1','FP2','FP3','Q1','Q2','Q3','RACE 1','RACE 2','RACE 3','TEST'],
+    circuits:[
+      {name:'上海国际赛车场',length:5.451},
+      {name:'珠海国际赛车场',length:4.319},
+      {name:'绍兴国际赛车场',length:3.190},
+      {name:'宁波国际赛道',length:4.015},
+      {name:'天津V1国际赛车场',length:3.750},
+      {name:'浙江国际赛车场',length:3.200},
+      {name:'鄂尔多斯国际赛车场',length:3.751},
+      {name:'成都天府国际赛道',length:3.260}
+    ],
+    settings:{teamName:'赛车队轮胎管理',teamLogo:'',logoSize:60}
+  };
+}
+function mergeConfig(c){
+  const d=defaultConfig();
+  c=c||{};
+  return {
+    brands:Array.isArray(c.brands)?c.brands:d.brands,
+    compounds:Array.isArray(c.compounds)?c.compounds:d.compounds,
+    sizes:Array.isArray(c.sizes)?c.sizes:d.sizes,
+    sessions:Array.isArray(c.sessions)?c.sessions:d.sessions,
+    circuits:Array.isArray(c.circuits)?c.circuits:d.circuits,
+    settings:Object.assign({},d.settings,c.settings||{})
+  };
+}
+
+async function doLogin(){
+  const email=$('loginEmail').value.trim();
+  const password=$('loginPassword').value;
+  $('loginMsg').textContent='';
+  if(!email||!password){$('loginMsg').textContent='请输入邮箱和密码';return}
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  if(error){$('loginMsg').textContent='登录失败：'+error.message;return}
+  await enterApp();
+}
+async function doLogout(){
+  await sb.auth.signOut();
+  showLogin();
+}
+function showLogin(){
+  $('loginScreen').style.display='flex';
+  $('app').style.display='none';
+}
+function showApp(){
+  $('loginScreen').style.display='none';
+  $('app').style.display='block';
+}
+async function enterApp(){
+  showApp();
+  setStatus('正在读取云端数据…');
+  try{
+    await loadAll();
+    renderAll();
+    setStatus('云端已同步');
+  }catch(e){
+    setStatus('读取失败');
+    toast('读取云端失败：'+e.message,'warn');
+  }
+}
+
+async function loadAll(){
+  const [t,e,u,i,c]=await Promise.all([
+    sb.from('tyres').select('*').order('created_at',{ascending:false}),
+    sb.from('events').select('*').order('event_date',{ascending:false}),
+    sb.from('usages').select('*').order('created_at',{ascending:true}),
+    sb.from('inspections').select('*').order('created_at',{ascending:true}),
+    sb.from('app_config').select('*').eq('id','main').maybeSingle()
+  ]);
+  if(t.error)throw t.error;
+  if(e.error)throw e.error;
+  if(u.error)throw u.error;
+  if(i.error)throw i.error;
+  if(c.error)throw c.error;
+  state.tyres=t.data||[];
+  state.events=e.data||[];
+  state.usages=u.data||[];
+  state.inspections=i.data||[];
+  if(c.data&&c.data.data){
+    state.config=mergeConfig(c.data.data);
+  }else{
+    state.config=defaultConfig();
+    await saveConfig();
+  }
+}
+async function saveConfig(){
+  const {error}=await sb.from('app_config').upsert({
+    id:'main',
+    data:state.config,
+    updated_at:new Date().toISOString()
+  });
+  if(error)throw error;
+}
+
+function bindTabs(){
+  document.querySelectorAll('.tab').forEach(b=>{
+    b.onclick=()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+      const sec=$('sec-'+b.dataset.tab);
+      if(sec)sec.classList.add('active');
+      window.scrollTo({top:0});
+    };
+  });
+}
+function switchTab(name){
+  const b=document.querySelector('.tab[data-tab="'+name+'"]');
+  if(b)b.click();
+}
+
+function tyreCurrentKm(id){
+  const t=state.tyres.find(x=>x.id===id);
+  if(!t)return 0;
+  let km=Number(t.initial_km)||0;
+  state.usages.filter(u=>u.tyre_id===id).forEach(u=>{km+=Number(u.km)||0});
+  return km;
+}
+function statusClass(s){
+  if(s==='在库')return 'ok';
+  if(s==='已装')return 'warn';
+  if(s==='已报废')return 'dead';
+  return 'gray';
+}
+
+function renderAll(){
+  renderDatalists();
+  renderInventory();
+  renderStat();
+  renderEvents();
+  fillSelects();
+  renderUsages();
+  renderInspections();
+  renderDbChips();
+  applySettings();
+}
+function renderInventory(){
+  const el=$('tyreList');
+  if(!state.tyres.length){
+    el.innerHTML='<div class="empty">还没有轮胎，请在上方添加，或到「数据/设置」批量导入。</div>';
+    return;
+  }
+  let h='<table><thead><tr><th>照片</th><th>FIA编号</th><th>标记</th><th>品牌</th><th>型号</th><th>类型</th><th>尺寸</th><th>初始km</th><th>当前km</th><th>库位</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+  state.tyres.forEach(t=>{
+    const km=tyreCurrentKm(t.id);
+    h+='<tr>'+
+      '<td>'+(t.photo_url?'<img class="thumb" src="'+t.photo_url+'" onclick="window.open(\''+t.photo_url+'\')">':'-')+'</td>'+
+      '<td>'+esc(t.fia_id)+'</td>'+
+      '<td><b>'+esc(t.life_no)+'</b></td>'+
+      '<td>'+esc(t.brand)+'</td>'+
+      '<td>'+esc(t.model)+'</td>'+
+      '<td>'+esc(t.type)+'</td>'+
+      '<td>'+esc(t.size)+'</td>'+
+      '<td>'+(t.initial_km||0)+'</td>'+
+      '<td>'+Math.round(km)+'</td>'+
+      '<td>'+esc(t.location)+'</td>'+
+      '<td><span class="pill '+statusClass(t.status)+'">'+esc(t.status)+'</span></td>'+
+      '<td><button class="btn-xs" onclick="editTyre(\''+t.id+'\')">编辑</button> <button class="btn-xs btn-ghost" onclick="delTyre(\''+t.id+'\')">删除</button></td>'+
+    '</tr>';
+  });
+  h+='</tbody></table>';
+  el.innerHTML=h;
+}
+function renderStat(){
+  const c={};
+  state.tyres.forEach(t=>{c[t.status]=(c[t.status]||0)+1});
+  $('invStat').innerHTML='<span class="chip">总数 '+state.tyres.length+'</span>'+
+    '<span class="chip">在库 '+(c['在库']||0)+'</span>'+
+    '<span class="chip">已装 '+(c['已装']||0)+'</span>'+
+    '<span class="chip">已报废 '+(c['已报废']||0)+'</span>';
+}
+function clearTyreForm(){
+  editingTyreId=null;
+  tyrePhotoFile=null;
+  tyrePhotoUrl='';
+  ['fia','life','brand','model','size','initKm','loc'].forEach(id=>{$(id).value=''});
+  $('type').value='干胎';
+  $('status').value='在库';
+  $('photo').value='';
+}
+function onTyrePhotoChange(input){
+  tyrePhotoFile=input.files&&input.files[0]?input.files[0]:null;
+}
+async function saveTyre(){
+  const lifeNo=$('life').value.trim();
+  if(!lifeNo){toast('请填写标记 LIFE NO.','warn');return}
+  setStatus('正在保存…');
+  try{
+    let photoUrl=tyrePhotoUrl;
+    if(tyrePhotoFile){
+      photoUrl=await uploadImage(tyrePhotoFile,'tyres');
+    }
+    const row={
+      fia_id:$('fia').value.trim(),
+      life_no:lifeNo,
+      brand:$('brand').value.trim(),
+      model:$('model').value.trim(),
+      type:$('type').value,
+      size:$('size').value.trim(),
+      initial_km:Number($('initKm').value)||0,
+      location:$('loc').value.trim(),
+      status:$('status').value,
+      photo_url:photoUrl,
+      updated_at:new Date().toISOString()
+    };
+    let error;
+    if(editingTyreId){
+      ({error}=await sb.from('tyres').update(row).eq('id',editingTyreId));
+    }else{
+      ({error}=await sb.from('tyres').insert(row));
+    }
+    if(error)throw error;
+    toast('轮胎已保存');
+    clearTyreForm();
+    await loadAll();
+    renderAll();
+    setStatus('云端已同步');
+  }catch(e){
+    setStatus('保存失败');
+    toast('保存失败：'+e.message,'warn');
+  }
+}
+function editTyre(id){
+  const t=state.tyres.find(x=>x.id===id);
+  if(!t)return;
+  editingTyreId=id;
+  tyrePhotoFile=null;
+  tyrePhotoUrl=t.photo_url||'';
+  $('fia').value=t.fia_id||'';
+  $('life').value=t.life_no||'';
+  $('brand').value=t.brand||'';
+  $('model').value=t.model||'';
+  $('type').value=t.type||'干胎';
+  $('size').value=t.size||'';
+  $('initKm').value=t.initial_km||0;
+  $('loc').value=t.location||'';
+  $('status').value=t.status||'在库';
+  switchTab('inventory');
+  window.scrollTo({top:0});
+}
+async function delTyre(id){
+  if(!confirm('删除该轮胎及其使用/检查记录？'))return;
+  try{
+    const {error}=await sb.from('tyres').delete().eq('id',id);
+    if(error)throw error;
+    toast('已删除');
+    await loadAll();
+    renderAll();
+  }catch(e){toast('删除失败：'+e.message,'warn')}
+}
+
+async function compressToBlob(file,max,q){
+  max=max||1600;q=q||0.8;
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');
+      let w=img.width,h=img.height;
+      if(w>max||h>max){if(w>h){h=h*max/w;w=max}else{w=w*max/h;h=max}}
+      c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      c.toBlob(b=>b?resolve(b):reject(new Error('压缩失败')),'image/jpeg',q);
+    };
+    img.onerror=()=>reject(new Error('图片加载失败'));
+    img.src=URL.createObjectURL(file);
+  });
+}
+async function uploadImage(file,folder){
+  const blob=await compressToBlob(file,1600,0.8);
+  const path=folder+'/'+Date.now()+'_'+Math.random().toString(36).slice(2)+'.jpg';
+  const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:'image/jpeg',upsert:false});
+  if(error)throw error;
+  const {data}=sb.storage.from(BUCKET).getPublicUrl(path);
+  return data.publicUrl;
+}
+
+function renderEvents(){
+  const el=$('eventList');
+  if(!state.events.length){el.innerHTML='<div class="empty">还没有赛事，请在上方新增，或到「数据/设置」批量导入。</div>';return}
+  let h='<table><thead><tr><th>赛事</th><th>日期</th><th>赛道</th><th>长度km</th><th>车号</th><th>车手</th><th>工程师</th><th>操作</th></tr></thead><tbody>';
+  state.events.forEach(e=>{
+    h+='<tr><td><b>'+esc(e.name)+'</b></td><td>'+esc(e.event_date)+'</td><td>'+esc(e.circuit)+'</td><td>'+(e.circuit_length||'')+'</td><td>'+esc(e.car_no)+'</td><td>'+esc(e.driver)+'</td><td>'+esc(e.engineer)+'</td><td><button class="btn-xs btn-ghost" onclick="delEvent(\''+e.id+'\')">删除</button></td></tr>';
+  });
+  el.innerHTML=h+'</tbody></table>';
+}
+function onCircuitInput(){
+  const v=$('evCircuit').value.trim();
+  const c=state.config.circuits.find(x=>x.name===v);
+  if(c&&c.length)$('evLen').value=c.length;
+}
+async function addEvent(){
+  const name=$('evName').value.trim();
+  if(!name){toast('请填写赛事名称','warn');return}
+  const circuit=$('evCircuit').value.trim();
+  const length=Number($('evLen').value)||0;
+  try{
+    const {error}=await sb.from('events').insert({
+      name,
+      event_date:$('evDate').value||null,
+      circuit,
+      circuit_length:length,
+      car_no:$('evCar').value.trim(),
+      driver:$('evDriver').value.trim(),
+      engineer:$('evEngineer').value.trim()
+    });
+    if(error)throw error;
+    if(circuit&&!state.config.circuits.some(c=>c.name===circuit)){
+      state.config.circuits.push({name:circuit,length});
+      await saveConfig();
+    }
+    toast('赛事已新增');
+    ['evName','evCircuit','evLen','evCar','evDriver','evEngineer'].forEach(id=>{$(id).value=''});
+    await loadAll();
+    renderAll();
+  }catch(e){toast('新增失败：'+e.message,'warn')}
+}
+async function delEvent(id){
+  if(!confirm('删除该赛事及其使用/检查记录？'))return;
+  try{
+    const {error}=await sb.from('events').delete().eq('id',id);
+    if(error)throw error;
+    toast('已删除');
+    await loadAll();
+    renderAll();
+  }catch(e){toast('删除失败：'+e.message,'warn')}
+}
+
+function filterTyreSelect(selectId,kw){
+  const select=$(selectId);
+  if(!select)return;
+  const currentVal=select.value;
+  kw=(kw||'').toLowerCase().trim();
+  const list=kw?state.tyres.filter(t=>{
+    const hay=[t.life_no,t.fia_id,t.type,t.status,t.brand,t.model,t.location].join(' ').toLowerCase();
+    return hay.includes(kw);
+  }):state.tyres;
+  const opts=list.map(t=>'<option value="'+t.id+'">'+esc(t.life_no)+' | '+esc(t.fia_id)+' | '+esc(t.type)+' | '+esc(t.status)+'</option>').join('');
+  select.innerHTML=opts||'<option value="">无匹配</option>';
+  if(currentVal&&list.some(t=>t.id===currentVal))select.value=currentVal;
+}
+function fillSelects(){
+  const evOpts=state.events.map(e=>'<option value="'+e.id+'">'+esc(e.name)+' '+esc(e.event_date)+'</option>').join('');
+  ['uEvent','iEvent','rEvent'].forEach(id=>{
+    const s=$(id);if(!s)return;
+    const old=s.value;
+    s.innerHTML=evOpts||'<option value="">请先创建赛事</option>';
+    if(old&&[...s.options].some(o=>o.value===old))s.value=old;
+  });
+  const sEvent=$('sEvent');
+  if(sEvent){
+    const old=sEvent.value;
+    sEvent.innerHTML='<option value="">全部赛事</option>'+evOpts;
+    if(old&&[...sEvent.options].some(o=>o.value===old))sEvent.value=old;
+  }
+  filterTyreSelect('uTyre',$('uTyreSearch')?$('uTyreSearch').value:'');
+  filterTyreSelect('iTyre',$('iTyreSearch')?$('iTyreSearch').value:'');
+}
+
+function renderUsages(){
+  const eid=$('uEvent').value;
+  const el=$('usageList');
+  if(!eid){el.innerHTML='<div class="empty">请先创建赛事</div>';return}
+  const rows=state.usages.filter(u=>u.event_id===eid);
+  if(!rows.length){el.innerHTML='<div class="empty">该赛事还没有使用记录</div>';return}
+  let h='<table><thead><tr><th>标记</th><th>FIA</th><th>节次</th><th>轮位</th><th>圈数</th><th>里程km</th><th>备注</th><th>操作</th></tr></thead><tbody>';
+  rows.forEach(u=>{
+    const t=state.tyres.find(x=>x.id===u.tyre_id);
+    h+='<tr><td>'+(t?esc(t.life_no):'?')+'</td><td>'+(t?esc(t.fia_id):'')+'</td><td>'+esc(u.session)+'</td><td>'+esc(u.position)+'</td><td>'+u.laps+'</td><td>'+(Number(u.km)||0).toFixed(1)+'</td><td>'+esc(u.note)+'</td><td><button class="btn-xs btn-ghost" onclick="delUsage(\''+u.id+'\')">删除</button></td></tr>';
+  });
+  el.innerHTML=h+'</tbody></table>';
+}
+async function addUsage(){
+  const eid=$('uEvent').value;
+  const tid=$('uTyre').value;
+  const session=$('uSession').value.trim();
+  const laps=Number($('uLaps').value);
+  if(!eid||!tid){toast('请选择赛事和轮胎','warn');return}
+  if(!session){toast('请填写节次','warn');return}
+  if(!laps||laps<=0){toast('请填写圈数','warn');return}
+  const ev=state.events.find(e=>e.id===eid);
+  const km=laps*(Number(ev.circuit_length)||0);
+  try{
+    const {error}=await sb.from('usages').insert({
+      event_id:eid,
+      tyre_id:tid,
+      session,
+      position:$('uPos').value,
+      laps,
+      km,
+      note:$('uNote').value.trim()
+    });
+    if(error)throw error;
+    const t=state.tyres.find(x=>x.id===tid);
+    if(t&&t.status!=='已报废'){
+      await sb.from('tyres').update({status:'已装',updated_at:new Date().toISOString()}).eq('id',tid);
+    }
+    if(!state.config.sessions.includes(session)){
+      state.config.sessions.push(session);
+      await saveConfig();
+    }
+    toast('使用记录已保存');
+    $('uLaps').value='';
+    $('uNote').value='';
+    await loadAll();
+    renderAll();
+  }catch(e){toast('保存失败：'+e.message,'warn')}
+}
+async function delUsage(id){
+  if(!confirm('删除该条使用记录？'))return;
+  try{
+    const {error}=await sb.from('usages').delete().eq('id',id);
+    if(error)throw error;
+    toast('已删除');
+    await loadAll();
+    renderAll();
+  }catch(e){toast('删除失败：'+e.message,'warn')}
+}
+
+function renderInspections(){
+  const eid=$('iEvent').value;
+  const el=$('inspectionList');
+  const rows=state.inspections.filter(i=>i.event_id===eid);
+  if(!rows.length){el.innerHTML='<div class="empty">该赛事还没有检查记录</div>';return}
+  let h='<table><thead><tr><th>轮胎</th><th>磨损mm</th><th>胎压</th><th>温度</th><th>损伤</th><th>动作</th><th>操作</th></tr></thead><tbody>';
+  rows.forEach(i=>{
+    const t=state.tyres.find(x=>x.id===i.tyre_id);
+    h+='<tr><td>'+(t?esc(t.life_no):'?')+'</td><td>'+esc(i.wear)+'</td><td>'+esc(i.pressure)+'</td><td>'+esc(i.temperature)+'</td><td>'+esc(i.damage)+'</td><td><span class="pill '+(i.action==='SCRAP'?'dead':'ok')+'">'+esc(i.action)+'</span></td><td><button class="btn-xs btn-ghost" onclick="delInspection(\''+i.id+'\')">删除</button></td></tr>';
+  });
+  el.innerHTML=h+'</tbody></table>';
+}
+function onInspPhotoChange(input){
+  inspPhotoFile=input.files&&input.files[0]?input.files[0]:null;
+}
+async function addInspection(){
+  const eid=$('iEvent').value;
+  const tid=$('iTyre').value;
+  if(!eid||!tid){toast('请选择赛事和轮胎','warn');return}
+  const action=$('iAction').value;
+  try{
+    let photoUrl='';
+    if(inspPhotoFile)photoUrl=await uploadImage(inspPhotoFile,'inspections');
+    const {error}=await sb.from('inspections').insert({
+      event_id:eid,
+      tyre_id:tid,
+      wear:Number($('iWear').value)||null,
+      pressure:Number($('iPressure').value)||null,
+      temperature:Number($('iTemp').value)||null,
+      damage:$('iDamage').value.trim(),
+      action,
+      photo_url:photoUrl
+    });
+    if(error)throw error;
+    const t=state.tyres.find(x=>x.id===tid);
+    if(t){
+      await sb.from('tyres').update({
+        status:action==='SCRAP'?'已报废':'在库',
+        updated_at:new Date().toISOString()
+      }).eq('id',tid);
+    }
+    toast('检查已保存');
+    inspPhotoFile=null;
+    $('iPhoto').value='';
+    await loadAll();
+    renderAll();
+  }catch(e){toast('保存失败：'+e.message,'warn')}
+}
+async function delInspection(id){
+  if(!confirm('删除该条检查记录？'))return;
+  try{
+    const {error}=await sb.from('inspections').delete().eq('id',id);
+    if(error)throw error;
+    toast('已删除');
+    await loadAll();
+    renderAll();
+  }catch(e){toast('删除失败：'+e.message,'warn')}
+}
+
+const SESSION_ORDER=['FP1','FP2','FP3','Q1','Q2','Q3','RACE 1','RACE 2','RACE 3'];
+function collectSessions(eid){
+  const used=new Set(state.usages.filter(u=>u.event_id===eid).map(u=>u.session));
+  const arr=[...used];
+  arr.sort((a,b)=>{
+    const ia=SESSION_ORDER.indexOf(a),ib=SESSION_ORDER.indexOf(b);
+    if(ia===-1&&ib===-1)return a.localeCompare(b);
+    if(ia===-1)return 1;
+    if(ib===-1)return -1;
+    return ia-ib;
+  });
+  return arr;
+}
+function reportHeader(ev){
+  const logo=state.config.settings.teamLogo?'<img src="'+state.config.settings.teamLogo+'" style="max-height:'+(state.config.settings.logoSize||60)+'px">':'';
+  return '<div class="rh"><div class="rh-top"><div class="rh-title">TYRES - HISTORY</div><div class="rh-logo">'+logo+'</div></div>'+
+    '<div class="rh-info">'+
+    '<div><b>DATE</b><br>'+esc(ev.event_date)+'</div>'+
+    '<div><b>CIRCUIT</b><br>'+esc(ev.circuit)+'</div>'+
+    '<div><b>CIRCUIT LENGTH</b><br>'+(ev.circuit_length||'')+'</div>'+
+    '<div><b>ENGINEER</b><br>'+esc(ev.engineer)+'</div>'+
+    '<div><b>DRIVER</b><br>'+esc(ev.driver)+'</div>'+
+    '<div><b>CAR NUMBER</b><br>'+esc(ev.car_no)+'</div>'+
+    '</div></div>';
+}
+function buildReportTable(type,eid,sessions){
+  const list=state.tyres.filter(t=>t.type===type&&state.usages.some(u=>u.event_id===eid&&u.tyre_id===t.id));
+  if(!list.length)return '';
+  let h='<div class="report-block"><div class="report-block-title">'+(type==='干胎'?'SLICK':'WET')+'</div>';
+  h+='<table class="rt"><thead><tr><th>LIFE NO.</th><th>PRE EVENT<br>TOTAL</th><th>FIA ID</th><th>COMPOUND</th>';
+  sessions.forEach(s=>{h+='<th>'+esc(s)+'<br>LAPS</th><th>'+esc(s)+'<br>POS</th>'});
+  h+='<th>EVENT TOTAL<br>LAPS</th><th>KMS</th><th>TOTAL KM</th><th>ACTION</th></tr></thead><tbody>';
+  list.forEach(t=>{
+    const us=state.usages.filter(u=>u.tyre_id===t.id&&u.event_id===eid);
+    let laps=0,kms=0,cells='';
+    sessions.forEach(s=>{
+      const matched=us.filter(x=>x.session===s);
+      if(matched.length){
+        const l=matched.reduce((a,x)=>a+(Number(x.laps)||0),0);
+        const posStr=matched.map(x=>x.position).join('/');
+        laps+=l;
+        kms+=matched.reduce((a,x)=>a+(Number(x.km)||0),0);
+        cells+='<td>'+l+'</td><td>'+posStr+'</td>';
+      }else{
+        cells+='<td></td><td></td>';
+      }
+    });
+    const pre=(Number(t.initial_km)||0)+state.usages
+      .filter(u=>u.tyre_id===t.id&&u.event_id!==eid)
+      .reduce((a,u)=>a+(Number(u.km)||0),0);
+    const total=pre+kms;
+    const insp=state.inspections.filter(i=>i.tyre_id===t.id&&i.event_id===eid).pop();
+    const action=insp?insp.action:(t.status==='已报废'?'SCRAP':'KEEP');
+    h+='<tr><td>'+esc(t.life_no)+'</td><td>'+Math.round(pre)+'</td><td>'+esc(t.fia_id)+'</td><td>'+esc(t.brand)+' '+esc(t.model)+(type==='雨胎'?' WET':'')+'</td>'+cells+'<td>'+laps+'</td><td>'+kms.toFixed(1)+'</td><td>'+Math.round(total)+'</td><td>'+action+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  return h;
+}
+function reportHTML(eid){
+  const ev=state.events.find(e=>e.id===eid);
+  if(!ev)return '<div class="empty">请选择赛事</div>';
+  const sessions=collectSessions(eid);
+  let html=reportHeader(ev);
+  if(!sessions.length){
+    html+='<div class="empty">该赛事还没有使用记录</div>';
+    return html;
+  }
+  html+=buildReportTable('干胎',eid,sessions);
+  html+=buildReportTable('雨胎',eid,sessions);
+  return html;
+}
+function renderReport(){
+  const eid=$('rEvent').value;
+  $('reportArea').innerHTML=reportHTML(eid);
+}
+function printReport(){
+  if(!$('reportArea').innerHTML.trim())renderReport();
+  window.print();
+}
+function exportReportCSV(){
+  const tables=document.querySelectorAll('#reportArea table');
+  if(!tables.length){toast('请先生成报表','warn');return}
+  let csv='';
+  tables.forEach(tb=>{
+    csv+=[...tb.rows].map(r=>[...r.cells].map(c=>'"'+c.innerText.replace(/"/g,'""')+'"').join(',')).join('\n')+'\n';
+  });
+  download('tyre-report.csv','\ufeff'+csv,'text/csv');
+}
+function download(name,content,type){
+  const a=document.createElement('a');
+  const b=new Blob([content],{type:type||'text/plain'});
+  a.href=URL.createObjectURL(b);
+  a.download=name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+
+function doSearch(){
+  const kw=$('sKeyword').value.trim().toLowerCase();
+  const eid=$('sEvent').value;
+  const driver=$('sDriver').value.trim().toLowerCase();
+  const type=$('sType').value;
+  const status=$('sStatus').value;
+  const driverEventIds=driver?state.events.filter(e=>(e.driver||'').toLowerCase().includes(driver)).map(e=>e.id):[];
+  const list=state.tyres.filter(t=>{
+    if(type&&t.type!==type)return false;
+    if(status&&t.status!==status)return false;
+    if(kw){
+      const hay=[t.fia_id,t.life_no,t.brand,t.model,t.location,t.type,t.status].join(' ').toLowerCase();
+      if(!hay.includes(kw))return false;
+    }
+    if(eid&&!state.usages.some(u=>u.event_id===eid&&u.tyre_id===t.id))return false;
+    if(driver&&!state.usages.some(u=>u.tyre_id===t.id&&driverEventIds.includes(u.event_id)))return false;
+    return true;
+  });
+  renderSearchResult(list);
+}
+function renderSearchResult(list){
+  const el=$('searchResult');
+  if(!list.length){el.innerHTML='<div class="empty">没有符合条件的轮胎</div>';return}
+  let h='<table><thead><tr><th>标记</th><th>FIA</th><th>品牌/型号</th><th>类型</th><th>初始km</th><th>当前km</th><th>库位</th><th>状态</th><th>相关赛事/车手</th><th>操作</th></tr></thead><tbody>';
+  list.forEach(t=>{
+    const rel=[...new Set(state.usages.filter(u=>u.tyre_id===t.id).map(u=>{
+      const ev=state.events.find(e=>e.id===u.event_id);
+      return ev?(ev.name+(ev.driver?' / '+ev.driver:'')):'';
+    }).filter(Boolean))].join('<br>');
+    h+='<tr><td><b>'+esc(t.life_no)+'</b></td><td>'+esc(t.fia_id)+'</td><td>'+esc(t.brand)+' '+esc(t.model)+'</td><td>'+esc(t.type)+'</td><td>'+(t.initial_km||0)+'</td><td>'+Math.round(tyreCurrentKm(t.id))+'</td><td>'+esc(t.location)+'</td><td><span class="pill '+statusClass(t.status)+'">'+esc(t.status)+'</span></td><td>'+(rel||'-')+'</td><td><button class="btn-xs" onclick="editTyre(\''+t.id+'\')">编辑</button></td></tr>';
+  });
+  el.innerHTML=h+'</tbody></table>';
+}
+function clearSearch(){
+  ['sKeyword','sDriver'].forEach(id=>{$(id).value=''});
+  $('sEvent').value='';
+  $('sType').value='';
+  $('sStatus').value='';
+  $('searchResult').innerHTML='';
+}
+
+function renderDatalists(){
+  $('brandList').innerHTML=state.config.brands.map(b=>'<option value="'+esc(b)+'">').join('');
+  $('compoundList').innerHTML=state.config.compounds.map(b=>'<option value="'+esc(b)+'">').join('');
+  $('sizeList').innerHTML=state.config.sizes.map(b=>'<option value="'+esc(b)+'">').join('');
+  $('circuitList').innerHTML=state.config.circuits.map(c=>'<option value="'+esc(c.name)+'">').join('');
+  $('sessionList').innerHTML=state.config.sessions.map(s=>'<option value="'+esc(s)+'">').join('');
+}
+function renderDbChips(){
+  const chip=(key,i,v)=>'<span class="chip">'+esc(v)+' <button onclick="delDbItem(\''+key+'\','+i+')">×</button></span>';
+  $('dbBrands').innerHTML=state.config.brands.map((v,i)=>chip('brands',i,v)).join('');
+  $('dbCompounds').innerHTML=state.config.compounds.map((v,i)=>chip('compounds',i,v)).join('');
+  $('dbSizes').innerHTML=state.config.sizes.map((v,i)=>chip('sizes',i,v)).join('');
+  $('dbSessions').innerHTML=state.config.sessions.map((v,i)=>chip('sessions',i,v)).join('');
+  $('dbCircuits').innerHTML=state.config.circuits.map((c,i)=>'<span class="chip">'+esc(c.name)+' ('+(c.length||'')+') <button onclick="delDbCircuit('+i+')">×</button></span>').join('');
+}
+async function addDbItem(key,inputId){
+  const input=$(inputId);
+  const v=input.value.trim();
+  if(!v)return;
+  if(!state.config[key].includes(v))state.config[key].push(v);
+  input.value='';
+  await saveConfig();
+  renderDatalists();
+  renderDbChips();
+  toast('已添加');
+}
+async function delDbItem(key,i){
+  if(!confirm('删除该数据库条目？'))return;
+  state.config[key].splice(i,1);
+  await saveConfig();
+  renderDatalists();
+  renderDbChips();
+}
+async function addDbCircuit(){
+  const name=$('dbCircuitInput').value.trim();
+  const len=Number($('dbCircuitLen').value)||0;
+  if(!name){toast('请填写赛道名','warn');return}
+  if(!state.config.circuits.some(c=>c.name===name))state.config.circuits.push({name,length:len});
+  else{
+    const c=state.config.circuits.find(c=>c.name===name);
+    if(len)c.length=len;
+  }
+  $('dbCircuitInput').value='';
+  $('dbCircuitLen').value='';
+  await saveConfig();
+  renderDatalists();
+  renderDbChips();
+  toast('赛道已添加');
+}
+async function delDbCircuit(i){
+  if(!confirm('删除该赛道？'))return;
+  state.config.circuits.splice(i,1);
+  await saveConfig();
+  renderDatalists();
+  renderDbChips();
+}
+
+function applySettings(){
+  const s=state.config.settings;
+  $('teamNameDisplay').textContent=s.teamName||'赛车队轮胎管理';
+  const box=$('logoBox');
+  if(s.teamLogo)box.innerHTML='<img src="'+s.teamLogo+'">';
+  else box.innerHTML='<span>LOGO</span>';
+  $('setTeamName').value=s.teamName||'';
+  $('setLogoSize').value=s.logoSize||60;
+}
+async function saveSettings(){
+  state.config.settings.teamName=$('setTeamName').value.trim()||'赛车队轮胎管理';
+  state.config.settings.logoSize=Number($('setLogoSize').value)||60;
+  await saveConfig();
+  applySettings();
+  toast('设置已保存');
+}
+async function onLogoFile(input){
+  const f=input.files&&input.files[0];
+  if(!f)return;
+  try{
+    const url=await uploadImage(f,'logo');
+    state.config.settings.teamLogo=url;
+    await saveConfig();
+    applySettings();
+    toast('LOGO已保存');
+  }catch(e){toast('上传失败：'+e.message,'warn')}
+}
+async function removeLogo(){
+  state.config.settings.teamLogo='';
+  await saveConfig();
+  applySettings();
+  toast('LOGO已移除');
+}
+
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,'');
+  const rows=[];
+  let row=[],cell='',inQuote=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQuote){
+      if(c==='"'){
+        if(text[i+1]==='"'){cell+='"';i++}
+        else inQuote=false;
+      }else cell+=c;
+    }else{
+      if(c==='"')inQuote=true;
+      else if(c===','||c==='\t'){row.push(cell);cell=''}
+      else if(c==='\n'){
+        row.push(cell);
+        if(row.some(x=>x.trim()))rows.push(row);
+        row=[];cell='';
+      }else if(c==='\r'){}
+      else cell+=c;
+    }
+  }
+  if(cell||row.length){
+    row.push(cell);
+    if(row.some(x=>x.trim()))rows.push(row);
+  }
+  return rows;
+}
+function onImportFile(input,targetId){
+  const f=input.files&&input.files[0];
+  if(!f)return;
+  input.value='';
+  const r=new FileReader();
+  r.onload=()=>{$(targetId).value=r.result;toast('文件已读取，请点击导入按钮')};
+  r.readAsText(f,'utf-8');
+}
+function downloadTyreTemplate(){
+  const csv='FIA编号,标记,品牌,型号,类型,尺寸,初始里程,库位,状态\n05523041,6-R5-03,MICHELIN,Pilot Sport CUP T H1,干胎,27/65/18,72,3—1,在库\n05525872,6-R5-04,MICHELIN,Pilot Sport CUP T H1,干胎,27/65/18,72,3—1,在库\n';
+  download('tyre-template.csv','\ufeff'+csv,'text/csv');
+}
+function downloadEventTemplate(){
+  const csv='赛事名称,日期,赛道,赛道长度,车号,车手,工程师\nSHAOXING R6,2026-10-23,绍兴国际赛车场,3.190,6,FRED LEE,ANTONIO CARROZZA\n';
+  download('event-template.csv','\ufeff'+csv,'text/csv');
+}
+async function doImportTyres(){
+  const text=$('importTyreText').value.trim();
+  if(!text){toast('请粘贴或上传CSV','warn');return}
+  const rows=parseCSV(text);
+  if(rows.length<2){toast('数据不足','warn');return}
+  const payload=[];
+  for(let i=1;i<rows.length;i++){
+    const r=rows[i];
+    const lifeNo=(r[1]||'').trim();
+    if(!lifeNo)continue;
+    payload.push({
+      fia_id:(r[0]||'').trim(),
+      life_no:lifeNo,
+      brand:(r[2]||'').trim(),
+      model:(r[3]||'').trim(),
+      type:(r[4]||'干胎').trim()||'干胎',
+      size:(r[5]||'').trim(),
+      initial_km:Number(r[6])||0,
+      location:(r[7]||'').trim(),
+      status:(r[8]||'在库').trim()||'在库'
+    });
+  }
+  if(!payload.length){toast('没有有效数据','warn');return}
+  try{
+    const {error}=await sb.from('tyres').upsert(payload,{onConflict:'life_no'});
+    if(error)throw error;
+    toast('导入成功：'+payload.length+' 条');
+    $('importTyreText').value='';
+    await loadAll();
+    renderAll();
+  }catch(e){toast('导入失败：'+e.message,'warn')}
+}
+async function doImportEvents(){
+  const text=$('importEventText').value.trim();
+  if(!text){toast('请粘贴或上传CSV','warn');return}
+  const rows=parseCSV(text);
+  if(rows.length<2){toast('数据不足','warn');return}
+  const payload=[];
+  for(let i=1;i<rows.length;i++){
+    const r=rows[i];
+    const name=(r[0]||'').trim();
+    if(!name)continue;
+    payload.push({
+      name,
+      event_date:(r[1]||'').trim()||null,
+      circuit:(r[2]||'').trim(),
+      circuit_length:Number(r[3])||0,
+      car_no:(r[4]||'').trim(),
+      driver:(r[5]||'').trim(),
+      engineer:(r[6]||'').trim()
+    });
+  }
+  if(!payload.length){toast('没有有效数据','warn');return}
+  try{
+    const {error}=await sb.from('events').insert(payload);
+    if(error)throw error;
+    toast('导入成功：'+payload.length+' 场');
+    $('importEventText').value='';
+    await loadAll();
+    renderAll();
+  }catch(e){toast('导入失败：'+e.message,'warn')}
+}
+
+function exportJSON(){
+  const data={
+    tyres:state.tyres,
+    events:state.events,
+    usages:state.usages,
+    inspections:state.inspections,
+    config:state.config,
+    exportedAt:new Date().toISOString()
+  };
+  download('tyre-cloud-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,2),'application/json');
+  toast('已导出备份文件');
+}
+
+/* ===== FIA 识别 ===== */
+function cleanFiaCode(raw){
+  if(!raw)return '';
+  let s=String(raw).replace(/\s/g,'').replace(/^\*+|\*+$/g,'');
+  s=s.replace(/^FIA[:\-]?/i,'');
+  const m8=s.match(/\b\d{8}\b/)||s.match(/\d{8}/);
+  if(m8)return m8[0];
+  const m=s.match(/\d{6,12}/);
+  return m?m[0]:s;
+}
+function fileToImage(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onload=()=>{
+      const img=new Image();
+      img.onload=()=>resolve(img);
+      img.onerror=()=>reject(new Error('图片加载失败'));
+      img.src=r.result;
+    };
+    r.onerror=()=>reject(new Error('文件读取失败'));
+    r.readAsDataURL(file);
+  });
+}
+function resizeImageToCanvas(img,maxSide){
+  let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+  if(!w||!h){w=1000;h=1000}
+  const scale=Math.min(1,maxSide/Math.max(w,h));
+  w=Math.max(1,Math.round(w*scale));
+  h=Math.max(1,Math.round(h*scale));
+  const c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  ctx.drawImage(img,0,0,w,h);
+  return c;
+}
+function rotateCanvas(srcCanvas,deg){
+  const rad=deg*Math.PI/180;
+  const sin=Math.abs(Math.sin(rad)),cos=Math.abs(Math.cos(rad));
+  const w=Math.round(srcCanvas.width*cos+srcCanvas.height*sin);
+  const h=Math.round(srcCanvas.width*sin+srcCanvas.height*cos);
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,w);c.height=Math.max(1,h);
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  ctx.translate(c.width/2,c.height/2);
+  ctx.rotate(rad);
+  ctx.drawImage(srcCanvas,-srcCanvas.width/2,-srcCanvas.height/2);
+  return c;
+}
+function enhanceCanvas(srcCanvas,mode){
+  const c=document.createElement('canvas');
+  c.width=srcCanvas.width;c.height=srcCanvas.height;
+  const ctx=c.getContext('2d');
+  ctx.drawImage(srcCanvas,0,0);
+  if(mode==='raw')return c;
+  const img=ctx.getImageData(0,0,c.width,c.height);
+  const d=img.data;
+  if(mode==='gray'){
+    for(let i=0;i<d.length;i+=4){
+      const y=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+      d[i]=d[i+1]=d[i+2]=y;
+    }
+  }else if(mode==='contrast'){
+    const contrast=1.8,intercept=128*(1-contrast);
+    for(let i=0;i<d.length;i+=4){
+      for(let k=0;k<3;k++){
+        let v=contrast*d[i+k]+intercept;
+        d[i+k]=v<0?0:v>255?255:v;
+      }
+    }
+  }else if(mode==='binary'){
+    for(let i=0;i<d.length;i+=4){
+      const y=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+      const v=y<125?0:255;
+      d[i]=d[i+1]=d[i+2]=v;
+    }
+  }
+  ctx.putImageData(img,0,0);
+  return c;
+}
+function findYellowROI(canvas){
+  const maxW=420;
+  const scale=Math.min(1,maxW/canvas.width);
+  const sw=Math.max(1,Math.round(canvas.width*scale));
+  const sh=Math.max(1,Math.round(canvas.height*scale));
+  const tmp=document.createElement('canvas');
+  tmp.width=sw;tmp.height=sh;
+  const ctx=tmp.getContext('2d');
+  ctx.drawImage(canvas,0,0,sw,sh);
+  const data=ctx.getImageData(0,0,sw,sh).data;
+  let minX=sw,minY=sh,maxX=0,maxY=0,count=0;
+  for(let y=0;y<sh;y++){
+    for(let x=0;x<sw;x++){
+      const i=(y*sw+x)*4;
+      const r=data[i],g=data[i+1],b=data[i+2];
+      if(r>130&&g>95&&b<145&&(r-b)>35&&(g-b)>20&&r>=g-20){
+        if(x<minX)minX=x;if(x>maxX)maxX=x;
+        if(y<minY)minY=y;if(y>maxY)maxY=y;
+        count++;
+      }
+    }
+  }
+  if(count<80||maxX<=minX||maxY<=minY)return null;
+  const padX=(maxX-minX)*0.18+10;
+  const padY=(maxY-minY)*0.25+10;
+  const bx=Math.max(0,minX-padX)/scale;
+  const by=Math.max(0,minY-padY)/scale;
+  const bw=Math.min(canvas.width,bx+(maxX-minX+padX*2)/scale)-bx;
+  const bh=Math.min(canvas.height,by+(maxY-minY+padY*2)/scale)-by;
+  return {x:Math.round(bx),y:Math.round(by),w:Math.round(bw),h:Math.round(bh)};
+}
+function cropCanvas(src,roi,scale){
+  scale=scale||1;
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(roi.w*scale));
+  c.height=Math.max(1,Math.round(roi.h*scale));
+  const ctx=c.getContext('2d');
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(src,roi.x,roi.y,roi.w,roi.h,0,0,c.width,c.height);
+  return c;
+}
+function decodeCanvasWithZXing(canvas){
+  if(typeof ZXing==='undefined')return null;
+  try{
+    const hints=new Map();
+    hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+    if(ZXing.DecodeHintType.ALSO_INVERTED!==undefined)hints.set(ZXing.DecodeHintType.ALSO_INVERTED,true);
+    const fmt=ZXing.BarcodeFormat||{};
+    const formats=[fmt.CODE_128,fmt.CODE_39,fmt.CODE_93,fmt.ITF,fmt.EAN_13,fmt.EAN_8,fmt.UPC_A,fmt.UPC_E,fmt.QR_CODE].filter(Boolean);
+    if(formats.length)hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,formats);
+    const reader=new ZXing.MultiFormatReader();
+    reader.setHints(hints);
+    const binClasses=[ZXing.HybridBinarizer,ZXing.GlobalHistogramBinarizer].filter(Boolean);
+    for(const B of binClasses){
+      try{
+        let source;
+        if(ZXing.HTMLCanvasElementLuminanceSource){
+          source=new ZXing.HTMLCanvasElementLuminanceSource(canvas);
+        }else if(ZXing.RGBLuminanceSource){
+          const ctx=canvas.getContext('2d');
+          const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+          source=new ZXing.RGBLuminanceSource(canvas.width,canvas.height,img.data);
+        }else return null;
+        const bitmap=new ZXing.BinaryBitmap(new B(source));
+        const res=reader.decode(bitmap,hints);
+        if(res&&res.getText())return res.getText();
+      }catch(e){}
+    }
+  }catch(e){}
+  return null;
+}
+async function onFiaFile(input){
+  const f=input.files&&input.files[0];
+  if(!f)return;
+  input.value='';
+  try{
+    const img=await fileToImage(f);
+    const base=resizeImageToCanvas(img,1400);
+    const angles=[90,-90,0,180,85,95];
+    for(const deg of angles){
+      const rot=rotateCanvas(base,deg);
+      for(const mode of ['raw','gray','contrast']){
+        const c=mode==='raw'?rot:enhanceCanvas(rot,mode);
+        const val=cleanFiaCode(decodeCanvasWithZXing(c));
+        if(val){$('fia').value=val;toast('识别成功：'+val);return}
+      }
+    }
+    const roi=findYellowROI(base);
+    if(roi){
+      const crop=cropCanvas(base,roi,2);
+      for(const deg of [90,-90,85,95,0,180]){
+        const rot=rotateCanvas(crop,deg);
+        for(const mode of ['raw','gray','contrast','binary']){
+          const c=mode==='raw'?rot:enhanceCanvas(rot,mode);
+          const val=cleanFiaCode(decodeCanvasWithZXing(c));
+          if(val){$('fia').value=val;toast('识别成功：'+val);return}
+        }
+      }
+    }
+    toast('未识别到条码，请手动输入','warn');
+  }catch(e){
+    toast('识别失败：'+(e.message||e),'warn');
+  }
+}
+async function stopScan(){
+  if(html5QrCode){
+    try{await html5QrCode.stop()}catch(e){}
+    try{html5QrCode.clear()}catch(e){}
+    html5QrCode=null;
+  }
+  if(scanOverlay){scanOverlay.remove();scanOverlay=null}
+}
+async function scanFia(){
+  if(typeof Html5Qrcode==='undefined'){
+    toast('识别库未加载，请联网后重试或用「图片」识别/手动输入','warn');
+    return;
+  }
+  if(html5QrCode){await stopScan();return}
+  scanOverlay=document.createElement('div');
+  scanOverlay.id='scanOverlay';
+  scanOverlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;';
+  scanOverlay.innerHTML='<div id="qrReader" style="width:100%;max-width:420px;background:#fff;border-radius:8px;overflow:hidden;"></div><p style="color:#fff;margin:10px 0;">将条码对准摄像头</p><div style="display:flex;gap:8px;"><button id="scanPickFile" class="btn-ghost">相册图片识别</button><button id="scanClose" class="btn-ghost">关闭</button></div>';
+  document.body.appendChild(scanOverlay);
+  document.getElementById('scanClose').onclick=stopScan;
+  document.getElementById('scanPickFile').onclick=()=>{
+    stopScan();
+    document.getElementById('fiaFile').click();
+  };
+  try{
+    html5QrCode=new Html5Qrcode("qrReader");
+    await html5QrCode.start(
+      {facingMode:"environment"},
+      {fps:10},
+      (decodedText)=>{
+        const val=cleanFiaCode(decodedText);
+        if(val){
+          $('fia').value=val;
+          toast('识别成功：'+val);
+          stopScan();
+        }
+      },
+      ()=>{}
+    );
+  }catch(e){
+    toast('摄像头打开失败：'+e.message,'warn');
+    stopScan();
+  }
+}
+
+(async function init(){
+  bindTabs();
+  const {data:{session}}=await sb.auth.getSession();
+  if(session){
+    await enterApp();
+  }else{
+    showLogin();
+  }
+  sb.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_IN'&&session){
+      enterApp();
+    }
+    if(event==='SIGNED_OUT'){
+      showLogin();
+    }
+  });
+})();
+</script>
+</body>
+</html>
